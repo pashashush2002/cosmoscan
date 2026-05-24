@@ -1,0 +1,53 @@
+services:
+    apigateway:
+        build: ./APIGateway
+        container_name: apigateway
+        depends_on:
+        - filestoringservice
+        - fileanalysisservice
+        environment:
+        - SERVER_PORT=8080
+        - FILE_STORING_SERVICE_URL=http://filestoringservice:8081
+        - FILE_ANALYSIS_SERVICE_URL=http://fileanalysisservice:8082
+        ports:
+        - "8085:8080"
+        networks:
+        - space-net
+    filestoringservice:
+        build: ./FileStoringService
+        container_name: filestoringservice
+        depends_on:
+        - fileanalysisservice
+        environment:
+        - SERVER_PORT=8081
+        - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/works_db
+        - url=http://fileanalysisservice:8082
+        networks:
+        - space-net
+    fileanalysisservice:
+        build: ./FileAnalysisService
+        container_name: fileanalysisservice
+        environment:
+        - SERVER_PORT=8082
+        networks:
+        - space-net
+    db:
+        image: postgres:16-alpine
+        container_name: cosmoscan-postgres-db
+        environment:
+        - POSTGRES_DB=works_db
+        - POSTGRES_USER=postgres
+        - POSTGRES_PASSWORD=postgres
+        ports:
+        - "5430:5432"
+        networks:
+        - space-net
+        volumes:
+        - pgdata:/var/lib/postgresql/data
+
+networks:
+    space-net:
+        driver: bridge
+
+volumes:
+    pgdata:

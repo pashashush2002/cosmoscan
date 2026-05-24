@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: cosmoscan
+  servlet:
+    multipart:
+      enabled: true
+server:
+  port:
+    ${SERVER_PORT:8080}
+app:
+  apigateway:
+    filestoringserviceurl: "${FILE_STORING_SERVICE_URL:http://localhost:8081}/api"
+    fileanalysisserviceurl: "${FILE_ANALYSIS_SERVICE_URL:http://localhost:8082}/api"
